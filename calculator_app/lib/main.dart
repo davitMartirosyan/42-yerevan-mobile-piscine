@@ -96,11 +96,13 @@ class _CalculatorState extends State<Calculator> {
             ), // display
             Expanded(
               child: Container(
-                color: Colors.yellow, 
+                color: const Color(0xFFD2D2D2), 
                 child:Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for(final c in numList["ro1"]!)
                           ...{
@@ -112,6 +114,7 @@ class _CalculatorState extends State<Calculator> {
           
                     Expanded(
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for(final c in numList["ro2"]!)
                           ...{
@@ -123,6 +126,7 @@ class _CalculatorState extends State<Calculator> {
           
                     Expanded(
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for(final c in numList["ro3"]!)
                           ...{
@@ -134,6 +138,7 @@ class _CalculatorState extends State<Calculator> {
           
                     Expanded(
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for(final c in numList["ro4"]!)
                           ...{
