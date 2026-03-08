@@ -26,13 +26,12 @@ class Calculator extends StatefulWidget {
 }
 
 class _CalculatorState extends State<Calculator> {
-  String display = "";
-  String result = "";
+  String display = "0";
+  String result = "0";
   CalcEngine engine = CalcEngine();
 
   void buttonPressed(String val)
   {
-    debugPrint(val);
     setState((){
       display = engine.process(val);
       if (engine.currentState == ExpressionState.resultDisplaying)

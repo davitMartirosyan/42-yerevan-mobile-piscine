@@ -1,3 +1,5 @@
+import 'package:math_expressions/math_expressions.dart';
+
 enum ExpressionState
 {
   idle,
@@ -13,6 +15,34 @@ class CalcEngine
   ExpressionState currentState = ExpressionState.idle;
   final operators = ["+", "-", "×", "÷"];
   final String ints = "0123456789";
+
+  int getLastOperatorPos()
+  {
+    if (expression.isEmpty)
+      return -1;
+    int i = expression.length - 1;
+    for(; i >= 0; --i)
+    {
+      if (operators.contains(expression[i]))
+        break;
+    }
+    return i;
+  }
+
+  String calculateExpression(String expression)
+  {
+    ShuntingYardParser p = ShuntingYardParser();
+    expression = expression.replaceAll("×", "*");
+    expression = expression.replaceAll("÷", "/");
+    Expression exp = p.parse(expression);
+    ContextModel ctx = ContextModel();
+    double result = exp.evaluate(EvaluationType.REAL, ctx);
+    if (result % 1 != 0)
+    {
+      return result.toString();
+    }
+    return result.toInt().toString();
+  }
 
   String getCurrentNumber()
   {
@@ -56,7 +86,10 @@ class CalcEngine
   void handleBackspace()
   {
     if (expression.isEmpty)
+    {
+      expression = "0";
       return;
+    }
 
     expression = expression.substring(0, expression.length - 1);
     if (expression.isEmpty)
@@ -100,6 +133,21 @@ class CalcEngine
   {
     if (isDigit(input))
     {
+      String curr = getCurrentNumber();
+      if (curr == '0')
+      {
+        if (input == '0')
+        {
+          return;
+        }
+        else if (input != '0')
+        {
+          String firstPart = expression.substring(0, getLastOperatorPos() + 1);
+          expression = firstPart + input;
+          currentState = ExpressionState.enteringNumber;
+          return;
+        }
+      }
       expression += input;
       currentState = ExpressionState.enteringNumber;
     }
@@ -126,11 +174,9 @@ class CalcEngine
     }
     else if (input == "=")
     {
+      String res = calculateExpression(expression);
+      expression = res;
       currentState = ExpressionState.resultDisplaying;
-    }
-    else if (input == "C")
-    {
-
     }
   }
 
@@ -160,14 +206,24 @@ class CalcEngine
 
   void handleResultDisplaying(String input)
   {
-
+    if (isDigit(input))
+    {
+      expression = input;
+      currentState = ExpressionState.enteringNumber;
+      return;
+    }
+    else if (isOpCode(input))
+    {
+      expression += input;
+      currentState = ExpressionState.enteringNumber;
+    }
   }
 
   String process(String input)
   {
     if (input == "AC")
     {
-      expression = "";
+      expression = "0";
       currentState = ExpressionState.idle;
       return expression;
     }
